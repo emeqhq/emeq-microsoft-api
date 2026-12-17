@@ -1,0 +1,75 @@
+{
+    "name": "emeq/microsoft-api",
+    "description": "Thin Laravel SDK voor Microsoft Graph mail — OAuth2 authorization_code (Microsoft identity platform v2) met roterende refresh-tokens en Saloon v4.",
+    "keywords": [
+        "emeq",
+        "laravel",
+        "microsoft",
+        "microsoft-graph",
+        "outlook",
+        "saloon",
+        "api-client"
+    ],
+    "homepage": "https://github.com/emeqhq/emeq-microsoft-api",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Yusuf Karacaburun",
+            "email": "info@emeq.nl",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "ext-json": "*",
+        "illuminate/contracts": "^11.0||^12.0||^13.0",
+        "saloonphp/saloon": "^4.0",
+        "spatie/laravel-package-tools": "^1.16"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.14",
+        "nunomaduro/collision": "^8.8",
+        "orchestra/testbench": "^9.0||^10.0||^11.0",
+        "pestphp/pest": "^3.0||^4.0",
+        "pestphp/pest-plugin-arch": "^3.0||^4.0",
+        "pestphp/pest-plugin-laravel": "^3.0||^4.0",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Emeq\\MicrosoftApi\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Emeq\\MicrosoftApi\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": "@composer run prepare",
+        "prepare": "@php vendor/bin/testbench package:discover --ansi",
+        "analyse": "vendor/bin/phpstan analyse",
+        "test": "vendor/bin/pest",
+        "test-coverage": "vendor/bin/pest --coverage",
+        "format": "vendor/bin/pint"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "phpstan/extension-installer": true
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Emeq\\MicrosoftApi\\MicrosoftServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
