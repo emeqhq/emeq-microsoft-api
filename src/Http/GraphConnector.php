@@ -18,7 +18,7 @@ use Throwable;
 /**
  * Saloon-connector tegen Microsoft Graph v1.0 met de per-connection
  * OAuthAuthenticator. Retryt 429 en transient 5xx, behalve op POST: sendMail
- * opnieuw sturen verstuurt de mail dubbel. Elke fout bubbelt als GraphException.
+ * opnieuw sturen verstuurt de mail dubbel. `$response->throw()` geeft een GraphException.
  */
 class GraphConnector extends Connector
 {
@@ -59,13 +59,7 @@ class GraphConnector extends Connector
 
     public function getRequestException(Response $response, ?Throwable $senderException): ?Throwable
     {
-        $retryAfter = $response->header('Retry-After');
-
-        return GraphException::fromResponse(
-            $response->status(),
-            $response->body(),
-            is_numeric($retryAfter) ? (int) $retryAfter : null,
-        );
+        return new GraphException($response);
     }
 
     protected function defaultAuth(): ?Authenticator
