@@ -65,3 +65,24 @@ it('builds the authorize URL from the resolved credentials', function (): void {
         ->and($query['prompt'])->toBe('select_account')
         ->and($query['redirect_uri'])->toBe('https://hub.emeq.test/v1/oauth/microsoft/callback');
 });
+
+it('builds the v2 admin-consent URL with the static Graph .default scope', function (): void {
+    $url = (new AuthorizeUrlBuilder(MS_AUTH_BASE))->buildAdminConsent(clientId: 'cid', redirectUri: 'https://cb/x?y=1', state: 's 1');
+
+    expect($url)->toBe('https://login.microsoftonline.com/organizations/v2.0/adminconsent?client_id=cid&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&redirect_uri=https%3A%2F%2Fcb%2Fx%3Fy%3D1&state=s%201');
+});
+
+it('builds the admin-consent URL from the resolved credentials', function (): void {
+    app()->bind(MicrosoftCredentialResolver::class, fn () => FakeCredentialResolver::with());
+    app()->bind(TokenStore::class, fn () => new RecordingTokenStore());
+
+    $url = app(Microsoft::class)->adminConsentUrl('state-123');
+
+    expect($url)->toStartWith('https://login.microsoftonline.com/organizations/v2.0/adminconsent?')
+        ->and(authorizeQuery($url))->toBe([
+            'client_id'    => 'test-client-id',
+            'scope'        => 'https://graph.microsoft.com/.default',
+            'redirect_uri' => 'https://hub.emeq.test/v1/oauth/microsoft/callback',
+            'state'        => 'state-123',
+        ]);
+});

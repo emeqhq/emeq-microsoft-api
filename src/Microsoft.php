@@ -74,6 +74,13 @@ class Microsoft
         ));
     }
 
+    public function adminConsentUrl(string $state): string
+    {
+        $credentials = $this->credentials();
+
+        return $this->authorizeUrlBuilder->buildAdminConsent($credentials->clientId, $credentials->redirectUri, $state);
+    }
+
     /**
      * @throws GraphException
      */
