@@ -12,6 +12,29 @@ Authority: `https://login.microsoftonline.com/organizations/oauth2/v2.0`
 `response_mode=query`, `state` aanbevolen. `prompt` optioneel: `login`, `none`,
 `consent`, `select_account`. De SDK staat `none` niet toe (`Enums\Prompt`).
 
+## `GET /adminconsent` (admin consent, v2)
+
+Bron: https://learn.microsoft.com/en-us/entra/identity-platform/v2-admin-consent
+
+```
+https://login.microsoftonline.com/{tenant}/v2.0/adminconsent
+    ?client_id=…&scope=…&redirect_uri=…&state=…
+```
+
+Let op: `{tenant}/v2.0`, niet `{tenant}/oauth2/v2.0`. De SDK leidt de URL af van
+`auth_base_url`.
+
+- `tenant` verplicht; `organizations` mag, `common` niet.
+- `client_id`, `redirect_uri` (exact een geregistreerde redirect-URI) en `scope`
+  verplicht; `state` aanbevolen.
+- `scope`: static (`/.default`) of dynamic. Met `/.default` vraagt het endpoint
+  consent voor alle permissies in de app-registratie, zoals het v1.0-endpoint. De
+  SDK stuurt `https://graph.microsoft.com/.default`.
+- Succes: redirect met `admin_consent=True`, `tenant` (GUID), `scope`, `state`.
+  Gebruik de `tenant`-waarde nooit om te authenticeren of autoriseren.
+- Fout: redirect met `admin_consent=True`, `error`, `error_description`, `state`
+  (bv. `error=consent_required`, AADSTS65004).
+
 ## `POST /token` (form-urlencoded)
 
 - Code: `grant_type=authorization_code`, `client_id`, `client_secret`, `redirect_uri`,

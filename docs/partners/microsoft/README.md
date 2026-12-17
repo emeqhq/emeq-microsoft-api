@@ -7,7 +7,8 @@ tegen learn.microsoft.com (en de bron-markdown in
 
 | Bestand | Endpoint | SDK-class |
 |---|---|---|
-| [oauth.md](oauth.md) | `/authorize`, `/token` | `Auth\*`, `Data\TokenError` |
+| [oauth.md](oauth.md) | `/authorize`, `/adminconsent`, `/token` | `Auth\*`, `Data\TokenError` |
+| [me.md](me.md) | `GET /me` | `Read\GetMe`, `Data\MailboxIdentity` |
 | [list-messages.md](list-messages.md) | `GET /me/messages`, `/users/{mailbox}/messages`, `@odata.nextLink` | `Read\GetMessages`, `Read\GetNextPage` |
 | [attachments.md](attachments.md) | `GET …/attachments`, `…/attachments/{id}/$value` | `Read\GetMessageAttachments`, `Read\GetAttachmentContent` |
 | [send-mail.md](send-mail.md) | `POST /me/sendMail`, `/users/{mailbox}/sendMail` | `Write\SendMail` |
