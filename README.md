@@ -12,7 +12,10 @@ integration-platform, naast `emeq/exact-api` en `emeq/snelstart-api`.
   (`organizations`-authority), met een **roterend refresh-token**.
 - **Token-persistence-seam** (`TokenStore`): de host slaat de bundle op; de
   authenticator refresht 300 s vóór expiry onder een per-connection lock.
-- **Delegated Graph v1.0**: berichten lijsten (afzender- en datumfilter,
+- **Admin consent**: `adminConsentUrl($state)` bouwt de v2
+  admin-consent-URL met `https://graph.microsoft.com/.default`.
+- **Delegated Graph v1.0**: `/me` (id, UPN, mail, naam) om de gekoppelde
+  mailbox te herkennen, berichten lijsten (afzender- en datumfilter,
   `@odata.nextLink`), bijlagen lijsten en downloaden (`/$value`), `sendMail`
   met bijlagen. Elke request kan `/me` of `/users/{mailbox}` (gedeelde mailbox).
 - **Fouten**: `AuthenticationException` met `TokenError` (`error`,
@@ -28,6 +31,7 @@ $this->app->bind(TokenStore::class, YourConnectionTokenStore::class);
 $microsoft = app(Microsoft::class);
 $url       = $microsoft->authorizeUrl($state, Prompt::SelectAccount);
 $token     = $microsoft->exchangeAuthorizationCode($code);
+$mailbox   = $microsoft->me(); // na het opslaan van $token in de TokenStore
 
 $response = $microsoft->connector()->send(new GetMessages(
     senders: ['facturen@leverancier.nl'],

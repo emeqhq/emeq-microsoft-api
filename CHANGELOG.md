@@ -4,6 +4,14 @@ Alle noemenswaardige wijzigingen aan `emeq/microsoft-api`. Volgt [Keep a Changel
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-18
+
+### Added
+- `Read\GetMe` (`GET /me` met `$select=id,userPrincipalName,mail,displayName`) en `Data\MailboxIdentity`; `Microsoft::me()` geeft de ingelogde mailbox terug of gooit een `GraphException`.
+- `AuthorizeUrlBuilder::buildAdminConsent()` en `Microsoft::adminConsentUrl($state)`: de v2 admin-consent-URL (`{tenant}/v2.0/adminconsent`) met scope `https://graph.microsoft.com/.default`.
+
+## [0.1.0]
+
 ### Added
 - OAuth2 authorization code flow op de Microsoft identity platform v2 (`organizations`): consent-URL met optionele `prompt`, code-exchange, refresh met roterend refresh-token via de `TokenStore`.
 - `Data\TokenError` met `error`, `error_codes` en `error_description` op `AuthenticationException`.
