@@ -10,7 +10,7 @@ use Saloon\Http\PendingRequest;
 
 function bearerOf(Emeq\MicrosoftApi\Auth\OAuthAuthenticator $authenticator): string
 {
-    $pending = test()->createMock(PendingRequest::class);
+    $pending = test()->createStub(PendingRequest::class);
     $headers = new Saloon\Repositories\ArrayStore();
     $pending->method('headers')->willReturn($headers);
 
