@@ -13,10 +13,13 @@ use Emeq\MicrosoftApi\Contracts\MicrosoftCredentialResolver;
 use Emeq\MicrosoftApi\Contracts\TokenStore;
 use Emeq\MicrosoftApi\Data\AccessToken;
 use Emeq\MicrosoftApi\Data\AuthorizeUrlParameters;
+use Emeq\MicrosoftApi\Data\MailboxIdentity;
 use Emeq\MicrosoftApi\Data\MicrosoftCredentials;
 use Emeq\MicrosoftApi\Enums\Prompt;
 use Emeq\MicrosoftApi\Exceptions\AuthenticationException;
+use Emeq\MicrosoftApi\Exceptions\GraphException;
 use Emeq\MicrosoftApi\Http\GraphConnector;
+use Emeq\MicrosoftApi\Http\Request\Read\GetMe;
 
 /**
  * Hoofd-client. Bouwt per-connection Graph-connectors en levert de consent- en
@@ -69,6 +72,15 @@ class Microsoft
             state: $state,
             prompt: $prompt,
         ));
+    }
+
+    /**
+     * @throws GraphException
+     */
+    public function me(): MailboxIdentity
+    {
+        /** @var MailboxIdentity */
+        return $this->connector()->send(new GetMe())->throw()->dto();
     }
 
     /**
