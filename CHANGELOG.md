@@ -4,6 +4,11 @@ Alle noemenswaardige wijzigingen aan `emeq/microsoft-api`. Volgt [Keep a Changel
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-18
+
+### Added
+- `Write\SendMail::$replyTo` (optioneel, laatste parameter, standaard leeg): lijst van `{address, name?}`, naar Graph `replyTo` als `[{emailAddress: {address, name}}]`. `name` valt weg als die ontbreekt of leeg is; een lege lijst laat `replyTo` uit de body, dus bestaande calls sturen dezelfde body.
+
 ## [0.3.0] - 2026-12-18
 
 ### Added

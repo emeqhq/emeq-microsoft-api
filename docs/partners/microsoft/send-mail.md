@@ -6,6 +6,7 @@ Bronnen:
 - https://learn.microsoft.com/en-us/graph/use-the-api (request-limiet)
 - https://learn.microsoft.com/en-us/graph/outlook-large-attachments
 - https://learn.microsoft.com/en-us/graph/api/message-post-attachments?view=graph-rest-1.0
+- https://learn.microsoft.com/en-us/graph/api/resources/message?view=graph-rest-1.0 (`replyTo`)
 
 ```
 POST /me/sendMail
@@ -19,7 +20,8 @@ only if the parameter is false; default is true." Respons `202 Accepted` zonder 
 
 Message-velden die de SDK zet: `subject`, `body { contentType: text|html, content }`,
 `toRecipients`, `ccRecipients`, `bccRecipients` (elk `[{ emailAddress: { address } }]`),
-`from`, `attachments` met `{ "@odata.type": "#microsoft.graph.fileAttachment", name,
+`replyTo` (`[{ emailAddress: { address, name } }]`, "The email addresses to use when
+replying."; `name` alleen als die gevuld is), `from`, `attachments` met `{ "@odata.type": "#microsoft.graph.fileAttachment", name,
 contentType, contentBytes (base64) }`.
 
 ## Rechten

@@ -31,6 +31,7 @@ final class SendMail extends BaseRequest implements HasBody
      * @param  list<string>  $cc
      * @param  list<string>  $bcc
      * @param  list<array{name: string, contentType: string, content: string}>  $attachments  `content` = ruwe bytes
+     * @param  list<array{address: string, name?: string}>  $replyTo
      */
     public function __construct(
         private readonly string $subject,
@@ -43,6 +44,7 @@ final class SendMail extends BaseRequest implements HasBody
         private readonly array $attachments = [],
         private readonly bool $saveToSentItems = true,
         private readonly ?string $mailbox = null,
+        private readonly array $replyTo = [],
     ) {
     }
 
@@ -62,6 +64,7 @@ final class SendMail extends BaseRequest implements HasBody
             'toRecipients'  => self::recipients($this->to),
             'ccRecipients'  => self::recipients($this->cc),
             'bccRecipients' => self::recipients($this->bcc),
+            'replyTo'       => self::namedRecipients($this->replyTo),
             'from'          => null === $this->from ? null : ['emailAddress' => ['address' => $this->from]],
             'attachments'   => array_map(static fn (array $attachment): array => [
                 '@odata.type'  => '#microsoft.graph.fileAttachment',
@@ -82,5 +85,17 @@ final class SendMail extends BaseRequest implements HasBody
     private static function recipients(array $addresses): array
     {
         return array_map(static fn (string $address): array => ['emailAddress' => ['address' => $address]], $addresses);
+    }
+
+    /**
+     * @param  list<array{address: string, name?: string}>  $recipients
+     * @return list<array{emailAddress: array{address: string, name?: string}}>
+     */
+    private static function namedRecipients(array $recipients): array
+    {
+        return array_map(static fn (array $recipient): array => ['emailAddress' => array_filter(
+            ['address' => $recipient['address'], 'name' => $recipient['name'] ?? ''],
+            static fn (string $value): bool => '' !== $value,
+        )], $recipients);
     }
 }

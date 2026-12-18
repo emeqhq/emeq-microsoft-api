@@ -74,3 +74,31 @@ it('posts JSON and accepts the empty 202', function (): void {
         ->and((string) $response->getPendingRequest()->getUri())->toBe('https://graph.microsoft.com/v1.0/me/sendMail')
         ->and($response->getPendingRequest()->headers()->get('Content-Type'))->toBe('application/json');
 });
+
+it('maps replyTo with a name onto the Graph recipient shape', function (): void {
+    $request = new SendMail(subject: 'Hoi', content: 'tekst', bodyType: BodyType::Text, to: ['a@x.nl'], replyTo: [
+        ['address' => 'planning@rijschool.nl', 'name' => 'Planning'],
+    ]);
+
+    expect($request->body()->all()['message']['replyTo'])->toBe([
+        ['emailAddress' => ['address' => 'planning@rijschool.nl', 'name' => 'Planning']],
+    ]);
+});
+
+it('leaves the name out of replyTo when it is missing or empty', function (): void {
+    $request = new SendMail(subject: 'Hoi', content: 'tekst', bodyType: BodyType::Text, to: ['a@x.nl'], replyTo: [
+        ['address' => 'planning@rijschool.nl'],
+        ['address' => 'info@rijschool.nl', 'name' => ''],
+    ]);
+
+    expect($request->body()->all()['message']['replyTo'])->toBe([
+        ['emailAddress' => ['address' => 'planning@rijschool.nl']],
+        ['emailAddress' => ['address' => 'info@rijschool.nl']],
+    ]);
+});
+
+it('leaves replyTo out of the body when the list is empty', function (): void {
+    $request = new SendMail(subject: 'Hoi', content: 'tekst', bodyType: BodyType::Text, to: ['a@x.nl'], replyTo: []);
+
+    expect($request->body()->all()['message'])->not->toHaveKey('replyTo');
+});

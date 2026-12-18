@@ -17,7 +17,7 @@ integration-platform, naast `emeq/exact-api` en `emeq/snelstart-api`.
 - **Delegated Graph v1.0**: `/me` (id, UPN, mail, naam) om de gekoppelde
   mailbox te herkennen, berichten lijsten (afzender- en datumfilter,
   `@odata.nextLink`), bijlagen lijsten en downloaden (`/$value`), `sendMail`
-  met bijlagen. Elke request kan `/me` of `/users/{mailbox}` (gedeelde mailbox).
+  met bijlagen en reply-to. Elke request kan `/me` of `/users/{mailbox}` (gedeelde mailbox).
 - **Fouten**: `AuthenticationException` met `TokenError` (`error`,
   `error_codes`, `error_description`); `GraphException` met status en
   `error.code`. Tokens komen nooit in een message. Een mislukte refresh
