@@ -16,6 +16,8 @@ final class AuthenticationException extends MicrosoftException
         string $message,
         public readonly ?int $status = null,
         public readonly ?TokenError $tokenError = null,
+        public readonly ?string $connectionRef = null,
+        public readonly bool $requiresReconsent = false,
     ) {
         parent::__construct($message);
     }
@@ -32,17 +34,23 @@ final class AuthenticationException extends MicrosoftException
     {
         $tokenError = TokenError::fromBody($body);
 
+        return new self(self::tokenRequestMessage($grant, $status, $tokenError, $credentialFingerprint), $status, $tokenError);
+    }
+
+    /**
+     * Alleen `invalid_grant` op de refresh-grant betekent dat de gebruiker opnieuw
+     * consent moet geven; 5xx en netwerkfouten zijn tijdelijk.
+     */
+    public static function refreshFailed(int $status, string $body, string $credentialFingerprint, ?string $connectionRef = null): self
+    {
+        $tokenError = TokenError::fromBody($body);
+
         return new self(
-            sprintf(
-                'Microsoft %s gaf HTTP %d voor connection (fp:%s): %s [%s]',
-                $grant,
-                $status,
-                mb_substr($credentialFingerprint, 0, 12),
-                $tokenError->error ?? 'onbekende fout',
-                implode(',', $tokenError->errorCodes ?? []),
-            ),
+            self::tokenRequestMessage('refresh', $status, $tokenError, $credentialFingerprint),
             $status,
             $tokenError,
+            $connectionRef,
+            'invalid_grant' === $tokenError?->error,
         );
     }
 
@@ -60,5 +68,17 @@ final class AuthenticationException extends MicrosoftException
     public static function malformedTokenResponse(array $missingKeys): self
     {
         return new self('Microsoft token-endpoint gaf een respons zonder ' . implode(' / ', $missingKeys) . '.');
+    }
+
+    private static function tokenRequestMessage(string $grant, int $status, ?TokenError $tokenError, string $credentialFingerprint): string
+    {
+        return sprintf(
+            'Microsoft %s gaf HTTP %d voor connection (fp:%s): %s [%s]',
+            $grant,
+            $status,
+            mb_substr($credentialFingerprint, 0, 12),
+            $tokenError->error ?? 'onbekende fout',
+            implode(',', $tokenError->errorCodes ?? []),
+        );
     }
 }

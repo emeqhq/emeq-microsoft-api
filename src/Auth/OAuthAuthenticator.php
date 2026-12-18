@@ -101,7 +101,7 @@ final class OAuthAuthenticator implements Authenticator
         $response = $this->authConnector->send(new RefreshTokenRequest($this->credentials, $stale->refreshToken));
 
         if ($response->failed()) {
-            throw AuthenticationException::tokenRequestFailed('refresh', $response->status(), $response->body(), $this->credentials->fingerprint());
+            throw AuthenticationException::refreshFailed($response->status(), $response->body(), $this->credentials->fingerprint(), $this->credentials->connectionRef);
         }
 
         /** @var array<string, mixed> $body */

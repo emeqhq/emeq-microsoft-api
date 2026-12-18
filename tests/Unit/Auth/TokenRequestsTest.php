@@ -91,6 +91,7 @@ it('turns a token-endpoint error into an AuthenticationException with a typed To
             ->and($e->tokenError?->errorCodes)->toBe([65001])
             ->and($e->tokenError?->errorDescription)->toBe('AADSTS65001: The user or administrator has not consented.')
             ->and($e->tokenError?->hasErrorCode(65001))->toBeTrue()
+            ->and($e->requiresReconsent)->toBeFalse()
             ->and($e->getMessage())->toContain('invalid_grant')
             ->and($e->getMessage())->toContain('65001')
             ->and($e->getMessage())->not->toContain('sec');

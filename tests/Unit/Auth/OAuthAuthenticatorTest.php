@@ -67,9 +67,25 @@ it('carries the TokenError of a revoked grant and keeps tokens out of the messag
     } catch (AuthenticationException $e) {
         expect($e->tokenError?->error)->toBe('invalid_grant')
             ->and($e->tokenError?->hasErrorCode(50173))->toBeTrue()
+            ->and($e->requiresReconsent)->toBeTrue()
+            ->and($e->connectionRef)->toBe('conn-1')
             ->and($e->getMessage())->not->toContain('ref-old-secret')
             ->and($e->getMessage())->not->toContain('acc-old')
             ->and($store->puts)->toBe([]);
+    }
+});
+
+it('does not ask for reconsent when the refresh fails transiently', function (): void {
+    $store           = new RecordingTokenStore(new AccessToken('acc-old', 'ref-old', new DateTimeImmutable('-1 second')));
+    [$authenticator] = buildMicrosoftAuthenticator(MockResponse::make('Service Unavailable', 503), $store);
+
+    try {
+        $authenticator->forceRefresh();
+        $this->fail('expected AuthenticationException');
+    } catch (AuthenticationException $e) {
+        expect($e->status)->toBe(503)
+            ->and($e->requiresReconsent)->toBeFalse()
+            ->and($e->connectionRef)->toBe('conn-1');
     }
 });
 
