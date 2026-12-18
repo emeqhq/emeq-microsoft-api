@@ -4,6 +4,11 @@ Alle noemenswaardige wijzigingen aan `emeq/microsoft-api`. Volgt [Keep a Changel
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-18
+
+### Added
+- `AuthenticationException::$connectionRef` en `::$requiresReconsent` (optioneel, standaard `null` en `false`). `AuthenticationException::refreshFailed()` vult ze bij een mislukte refresh: `connectionRef` komt uit `MicrosoftCredentials`, `requiresReconsent` is alleen `true` bij `error=invalid_grant`. Een mislukte code-exchange en tijdelijke fouten (5xx) houden `requiresReconsent` op `false`. Zo hoeft de host de connection niet via gedeelde context te vinden.
+
 ## [0.2.0] - 2026-12-18
 
 ### Added

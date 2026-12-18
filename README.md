@@ -20,7 +20,10 @@ integration-platform, naast `emeq/exact-api` en `emeq/snelstart-api`.
   met bijlagen. Elke request kan `/me` of `/users/{mailbox}` (gedeelde mailbox).
 - **Fouten**: `AuthenticationException` met `TokenError` (`error`,
   `error_codes`, `error_description`); `GraphException` met status en
-  `error.code`. Tokens komen nooit in een message.
+  `error.code`. Tokens komen nooit in een message. Een mislukte refresh
+  draagt `connectionRef` uit de credentials en `requiresReconsent`: alleen
+  `true` bij `invalid_grant` op de refresh-grant, niet bij een mislukte
+  code-exchange of een tijdelijke fout (5xx).
 
 ## Gebruik in de host
 
